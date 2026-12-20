@@ -1,5 +1,7 @@
 option.TAA=TAA
-option.TAA.comment=启用时间性抗锯齿。使用帧历史平滑锯齿边缘。
+option.TAA.comment=启用YCoCg五点十字时间性抗锯齿。使用重投影的帧历史平滑锯齿边缘。
+option.FXAA=FXAA
+option.FXAA.comment=启用快速近似抗锯齿。通过边缘感知图像滤镜平滑锯齿边缘。
 option.SHARPENING=锐化
 option.SHARPENING.comment=启用锐化滤镜。
 option.VIGNETTE=晕影
@@ -45,7 +47,7 @@ option.WATER_CAUSTICS.comment=启用水下光焦散效果。
 option.WATER_REFLECTIONS=水面反射
 option.WATER_REFLECTIONS.comment=启用水面屏幕空间反射。
 
-screen.AA_SCREEN=后处理
+screen.ANTI_ALIASING_SCREEN=抗锯齿
 screen.EFFECTS_SCREEN=效果
 screen.WAVING_SCREEN=摆动
 screen.SHADOW_SCREEN=阴影

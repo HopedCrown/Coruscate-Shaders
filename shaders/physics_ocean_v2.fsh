@@ -1,4 +1,4 @@
-#version 330 compatibility
+#version 410 compatibility
 
 /*
 Physics Mod Ocean Physics 2.0 support for LIGHT Shaders (Pro v185+).

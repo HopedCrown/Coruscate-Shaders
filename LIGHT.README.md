@@ -54,7 +54,7 @@ Doesn't make you feel so dark in the Nether instead of you can't see anything li
 ### Requirements
 
 - Iris Shaders, Oculus Shaders or OptiFine.
-- OpenGL 1.2 support.
+- OpenGL 4.1 compatibility profile support (GLSL 4.10).
 - An ordinary GPU. (even extremely below average)
 
 ---

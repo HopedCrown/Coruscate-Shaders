@@ -1,5 +1,7 @@
 option.TAA=TAA
-option.TAA.comment=Enable Temporal Anti-Aliasing. Smooths jagged edges using frame history.
+option.TAA.comment=Enable YCoCg 5-tap cross Temporal Anti-Aliasing. Smooths jagged edges using reprojected frame history.
+option.FXAA=FXAA
+option.FXAA.comment=Enable Fast Approximate Anti-Aliasing. Smooths jagged edges with an edge-aware image filter.
 option.SHARPENING=Sharpness
 option.SHARPENING.comment=Enable sharpening filter.
 option.VIGNETTE=Vignette
@@ -45,7 +47,7 @@ option.WATER_CAUSTICS.comment=Enable underwater light caustics.
 option.WATER_REFLECTIONS=Water Reflections
 option.WATER_REFLECTIONS.comment=Enable screen-space reflections on water.
 
-screen.AA_SCREEN=Postprocessing
+screen.ANTI_ALIASING_SCREEN=Anti-Aliasing
 screen.EFFECTS_SCREEN=Effects
 screen.WAVING_SCREEN=Waving
 screen.SHADOW_SCREEN=Shadows
