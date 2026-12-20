@@ -156,6 +156,7 @@ vec3 ResolveYCoCg5Tap(vec2 uv, vec3 current, vec3 history) {
 }
 #endif
 
+
 void main() {
 	// Read this pass's current resolved color and preserve its alpha.
 	vec4 current = texture2D(gaux1, texcoord);

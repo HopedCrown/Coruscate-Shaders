@@ -69,7 +69,7 @@ Not respecting these rules can and will result in a request of thread/download s
 // effects are not fed back into the history buffer.
 
 #define VIGNETTE
-#define VIGNETTE_STRENGTH 1. 
+#define VIGNETTE_STRENGTH 1. [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0]
 #define VIGNETTE_START 0.35	//distance from the center of the screen where the vignette effect start (0-1)
 #define VIGNETTE_END 0.75		//distance from the center of the screen where the vignette effect end (0-1), bigger than VIGNETTE_START
 
@@ -82,6 +82,12 @@ Not respecting these rules can and will result in a request of thread/download s
 	//#define GODRAYS			//in this step previous godrays result is blurred
 #endif 
 
+#define FXAA
+#ifdef FXAA
+	#define FXAA_ON
+#else
+	#define FXAA_OFF
+#endif
 
 //////////////////////////////END OF ADJUSTABLE VARIABLES
 //////////////////////////////END OF ADJUSTABLE VARIABLES
@@ -211,6 +217,82 @@ return t * t * (3.0 - 2.0 * t); }
 
 in vec2 coord0;
 
+
+#ifdef LENS_EFFECTS
+	if (fading > 0.01) {
+    float sunvisibility = texture2D(gaux1,vec2(0.0015)).a * fading;
+	
+	const float lensBrightness = 5.0;
+	vec3 lC = lightColor*sunvisibility*(1.0-rainStrength*0.9);
+
+
+
+	// End of Dirty Lens
+	
+	// Anamorphic Lens
+	if (sunvisibility > 0.01) {
+		
+			float visibility = exp(-smoothCircleDist(1.0)*3.0);
+			const vec3 lensCol = 0.3 * lensBrightness * vec3(0.2, 0.8, 2.55);			
+			float anamorphic_lens = exp(-yDistAxis(0.0)*yDistAxis(0.0)*500.0);
+			vec3 lens = anamorphic_lens * lensCol * length(lC) * visibility;
+	
+	
+
+
+
+		
+			// Sunrays
+			const float sunrayBrightness = 1.1 * lensBrightness ;
+			visibility = exp(-smoothCircleDist(1.0)*16.0);
+			vec4 sunray = exp(-vec4(yDistAxis(1.5), yDistAxis(-1.3),yDistAxis(5.0),yDistAxis(-4.8))*25.0);
+			float sunrays = dot(sunray,vec4(sunrayBrightness * visibility))*(1.0-rainStrength*0.8);
+			lens += sunrays*lC;
+	
+	
+			// Circle Lens 1
+			const vec3 circleLens1Col = vec3(2.52, 1.2, 0.4) * 0.1 * lensBrightness;
+			vec3 circleLens1 = exp(-vec3(cirlceDist(-0.15, 0.07),cirlceDist(-0.2, 0.07),cirlceDist(-0.25, 0.07))*15.0);
+			float lensFlare = circleLens1.x * circleLens1.y * circleLens1.z;		
+			lens +=  lensFlare * circleLens1Col*lC;
+		
+		
+		
+		
+			// Circle Lens 2
+			const vec3 circleLens2Col = 0.07 * lensBrightness * vec3(1.6, 2.55, 0.4);
+			vec3 circleLens2 = exp(-vec3(cirlceDist(-0.4, 0.13),cirlceDist(-0.5, 0.13),cirlceDist(-0.6, 0.13))*15.0);			
+			lensFlare = circleLens2.x * circleLens2.y * circleLens2.z;			
+			lens += circleLens2Col * lensFlare*lC;
+		
+		
+		
+			// Circle Lens 3	
+			const vec3 circleLens3Col = vec3(0.4, 2.55, 1.55) * 0.05 * lensBrightness;
+			vec3 circleLens3 = exp(-vec3(cirlceDist(-0.75, 0.09),cirlceDist(-0.8, 0.09),cirlceDist(-0.85, 0.09))*15.0);	
+			lensFlare = circleLens3.x*circleLens3.y*circleLens3.z;			
+			lens +=  circleLens3Col * lensFlare*lC;
+		
+
+		// Ring Lens 		
+			const vec3 ringLensCol = 0.3 * lensBrightness * vec3(0.2, 0.8, 2.55);
+			
+			vec2 ringLens =  vec2(exp(-cirlceDist(-0.7, 0.5)*15.0),exp(-cirlceDist(-0.9, 0.5)*15.0));
+			
+			lensFlare = max(ringLens.y - ringLens.x, 0.0);
+			lens +=  ringLensCol * lensFlare * lensFlare * length(lC);
+			lens = min(lens,1.0);
+			c = ((1.0-(1.0-c)*(1.0-lens)));		
+		}
+	
+	
+}
+#endif
+
+#ifdef FXAA
+
+#endif
+
 #ifdef SHARPENING
 void doSharpen(inout vec3 color, vec2 textureCoord) {
 	// 3x3 Neighborhood sampling using texture2D and manual offsets
@@ -325,76 +407,6 @@ c = ((1.0-(1.0-c)*(1.0-rainlens*avgAmbient*0.17)));
 	
 	
 
-#ifdef LENS_EFFECTS
-	if (fading > 0.01) {
-    float sunvisibility = texture2D(gaux1,vec2(0.0015)).a * fading;
-	
-	const float lensBrightness = 5.0;
-	vec3 lC = lightColor*sunvisibility*(1.0-rainStrength*0.9);
-
-
-
-	// End of Dirty Lens
-	
-	// Anamorphic Lens
-	if (sunvisibility > 0.01) {
-		
-			float visibility = exp(-smoothCircleDist(1.0)*3.0);
-			const vec3 lensCol = 0.3 * lensBrightness * vec3(0.2, 0.8, 2.55);			
-			float anamorphic_lens = exp(-yDistAxis(0.0)*yDistAxis(0.0)*500.0);
-			vec3 lens = anamorphic_lens * lensCol * length(lC) * visibility;
-	
-	
-
-
-
-		
-			// Sunrays
-			const float sunrayBrightness = 1.1 * lensBrightness ;
-			visibility = exp(-smoothCircleDist(1.0)*16.0);
-			vec4 sunray = exp(-vec4(yDistAxis(1.5), yDistAxis(-1.3),yDistAxis(5.0),yDistAxis(-4.8))*25.0);
-			float sunrays = dot(sunray,vec4(sunrayBrightness * visibility))*(1.0-rainStrength*0.8);
-			lens += sunrays*lC;
-	
-	
-			// Circle Lens 1
-			const vec3 circleLens1Col = vec3(2.52, 1.2, 0.4) * 0.1 * lensBrightness;
-			vec3 circleLens1 = exp(-vec3(cirlceDist(-0.15, 0.07),cirlceDist(-0.2, 0.07),cirlceDist(-0.25, 0.07))*15.0);
-			float lensFlare = circleLens1.x * circleLens1.y * circleLens1.z;		
-			lens +=  lensFlare * circleLens1Col*lC;
-		
-		
-		
-		
-			// Circle Lens 2
-			const vec3 circleLens2Col = 0.07 * lensBrightness * vec3(1.6, 2.55, 0.4);
-			vec3 circleLens2 = exp(-vec3(cirlceDist(-0.4, 0.13),cirlceDist(-0.5, 0.13),cirlceDist(-0.6, 0.13))*15.0);			
-			lensFlare = circleLens2.x * circleLens2.y * circleLens2.z;			
-			lens += circleLens2Col * lensFlare*lC;
-		
-		
-		
-			// Circle Lens 3	
-			const vec3 circleLens3Col = vec3(0.4, 2.55, 1.55) * 0.05 * lensBrightness;
-			vec3 circleLens3 = exp(-vec3(cirlceDist(-0.75, 0.09),cirlceDist(-0.8, 0.09),cirlceDist(-0.85, 0.09))*15.0);	
-			lensFlare = circleLens3.x*circleLens3.y*circleLens3.z;			
-			lens +=  circleLens3Col * lensFlare*lC;
-		
-
-		// Ring Lens 		
-			const vec3 ringLensCol = 0.3 * lensBrightness * vec3(0.2, 0.8, 2.55);
-			
-			vec2 ringLens =  vec2(exp(-cirlceDist(-0.7, 0.5)*15.0),exp(-cirlceDist(-0.9, 0.5)*15.0));
-			
-			lensFlare = max(ringLens.y - ringLens.x, 0.0);
-			lens +=  ringLensCol * lensFlare * lensFlare * length(lC);
-			lens = min(lens,1.0);
-			c = ((1.0-(1.0-c)*(1.0-lens)));		
-		}
-	
-	
-}
-#endif
 	
 	
 	
