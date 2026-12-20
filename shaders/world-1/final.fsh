@@ -82,6 +82,12 @@ Not respecting these rules can and will result in a request of thread/download s
 	//#define GODRAYS			//in this step previous godrays result is blurred
 #endif 
 
+#define FXAA
+#ifdef FXAA
+	#define FXAA_ON
+#else
+	#define FXAA_OFF
+#endif
 
 //////////////////////////////END OF ADJUSTABLE VARIABLES
 //////////////////////////////END OF ADJUSTABLE VARIABLES
@@ -210,6 +216,53 @@ float t = clamp((x - edge0) / (edge1 - edge0), 0.0, 1.0);
 return t * t * (3.0 - 2.0 * t); }
 
 in vec2 coord0;
+
+#ifdef FXAA
+#version 330 compatibility
+
+#define FXAA_PC 1
+#define FXAA_GLSL_130 1
+#define FXAA_QUALITY__PRESET 12
+#define FXAA_GREEN_AS_LUMA 0
+
+#extension GL_ARB_gpu_shader5 : enable
+#include "core/fxaa_311.h"
+
+uniform sampler2D colortex15;
+uniform float viewWidth;
+uniform float viewHeight;
+
+in vec2 texcoord;
+
+/* RENDERTARGETS: 0 */
+layout(location = 0) out vec4 fragColor;
+
+void main() {
+    vec2 rcpFrame = vec2(1.0 / viewWidth, 1.0 / viewHeight);
+
+    vec4 fxaa = FxaaPixelShader(
+        texcoord,
+        FxaaFloat4(0.0),
+        colortex15,
+        colortex15,
+        colortex15,
+        rcpFrame,
+        FxaaFloat4(0.0),
+        FxaaFloat4(0.0),
+        FxaaFloat4(0.0),
+        0.75,
+        0.166,
+        0.0833,
+        0.0,
+        0.0,
+        0.0,
+        FxaaFloat4(0.0)
+    );
+
+    fragColor = vec4(fxaa.rgb, 1.0);
+}
+
+#endif
 
 #ifdef SHARPENING
 void doSharpen(inout vec3 color, vec2 textureCoord) {
